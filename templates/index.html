@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL Shortener</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background:#f3f4f6; display:flex; justify-content:center; padding:60px 16px; }
+    .card { background:#fff; padding:32px; border-radius:12px; box-shadow:0 4px 16px rgba(0,0,0,.08); width:100%; max-width:520px; }
+    h1 { margin-top:0; }
+    input { width:100%; padding:12px; margin:6px 0 12px; border:1px solid #d1d5db; border-radius:8px; box-sizing:border-box; font-size:15px; }
+    button { width:100%; padding:12px; background:#2563eb; color:#fff; border:0; border-radius:8px; font-size:16px; cursor:pointer; }
+    button:hover { background:#1d4ed8; }
+    #result { margin-top:20px; padding:14px; background:#ecfdf5; border-radius:8px; display:none; word-break:break-all; }
+    #error { margin-top:20px; color:#b91c1c; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🔗 URL Shortener</h1>
+    <label>Long URL</label>
+    <input id="url" placeholder="https://example.com/very/long/link">
+    <label>Custom code (optional)</label>
+    <input id="custom" placeholder="my-link">
+    <button onclick="shorten()">Shorten</button>
+    <div id="result"></div>
+    <div id="error"></div>
+  </div>
+  <script>
+    async function shorten() {
+      const result = document.getElementById("result");
+      const error = document.getElementById("error");
+      result.style.display = "none"; error.textContent = "";
+      const res = await fetch("/api/shorten", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          url: document.getElementById("url").value,
+          custom_code: document.getElementById("custom").value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { error.textContent = data.error; return; }
+      result.innerHTML = `Short URL: <a href="${data.short_url}" target="_blank">${data.short_url}</a>`;
+      result.style.display = "block";
+    }
+  </script>
+</body>
+</html>
